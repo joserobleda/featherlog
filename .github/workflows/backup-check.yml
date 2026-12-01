@@ -25,10 +25,13 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
+          AWS_DEFAULT_REGION: ${{ vars.BACKUP_REGION || 'auto' }}
+          ENDPOINT: ${{ vars.BACKUP_ENDPOINT }}
+        # AWS S3: variable BACKUP_REGION, no BACKUP_ENDPOINT.
         run: |
-          LATEST=$(aws s3 ls "s3://${{ vars.BACKUP_BUCKET }}/postgres/" --endpoint-url "${{ vars.BACKUP_ENDPOINT }}" | sort | tail -n1 | awk '{print $4}')
-          aws s3 cp "s3://${{ vars.BACKUP_BUCKET }}/postgres/$LATEST" backup.sql.gz.age --endpoint-url "${{ vars.BACKUP_ENDPOINT }}"
+          ARGS=(); [ -n "$ENDPOINT" ] && ARGS=(--endpoint-url "$ENDPOINT")
+          LATEST=$(aws s3 ls "s3://${{ vars.BACKUP_BUCKET }}/postgres/" "${ARGS[@]}" | sort | tail -n1 | awk '{print $4}')
+          aws s3 cp "s3://${{ vars.BACKUP_BUCKET }}/postgres/$LATEST" backup.sql.gz.age "${ARGS[@]}"
       - name: Decrypt & restore
         run: |
           sudo apt-get install -y age >/dev/null

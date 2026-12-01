@@ -114,6 +114,7 @@ Before the first e2e run, install Chromium with `pnpm exec playwright install ch
 - [Self-hosting](docs/self-hosting.md) and the [configuration reference](docs/configuration.md)
 - [Deploy on Coolify](docs/deploy-coolify.md) (recommended when you host several tools on one server)
 - [Reference deployment on DigitalOcean](docs/deploy-digitalocean.md)
+- [Deploy on AWS (one EC2 instance)](docs/deploy-aws.md), including moving an existing instance
 - [Widget](docs/widget.md)
 - [Markdown syntax](docs/markdown.md)
 - [REST API](docs/api.md)

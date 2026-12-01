@@ -6,6 +6,8 @@ All notable changes to Featherlog are documented here. The format follows [Keep 
 
 ### Added
 
+- [Deploy on AWS](docs/deploy-aws.md): one EC2 instance with backups in S3, and how to move an existing instance (e.g. from Coolify) keeping its data and signed links. Backups and the restore check work with AWS S3 (`BACKUP_S3_REGION`, no endpoint), and `PRODUCTION_IMAGE_TAG=edge` deploys every push to `main` over SSH.
+
 - Newsletters send WebP/AVIF images (logo and post screenshots) as a PNG or JPEG copy (`/uploads/…?format=email`), so Outlook shows them and Gmail no longer paints transparent logos black. In the "Also new" list, a title's emoji stays outside the link.
 
 - Newsletter drafts show each featured post's first image, linked to the post, and Claude writes shorter, easier-to-skim text that keeps the posts' emojis.

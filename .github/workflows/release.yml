@@ -127,9 +127,14 @@ jobs:
         run: |
           for i in $(seq 1 30); do curl -fsS "${{ vars.STAGING_URL }}/healthz" && exit 0; sleep 5; done; exit 1
 
+  # Deploys v* tags. Repository variable PRODUCTION_IMAGE_TAG=edge deploys every push to main
+  # instead (same rule as COOLIFY_IMAGE_TAG below).
   deploy-production:
     needs: image
-    if: startsWith(github.ref, 'refs/tags/v') && vars.PRODUCTION_HOST != ''
+    if: >-
+      vars.PRODUCTION_HOST != '' && (
+        (github.ref == 'refs/heads/main' && vars.PRODUCTION_IMAGE_TAG == 'edge') ||
+        (startsWith(github.ref, 'refs/tags/v') && vars.PRODUCTION_IMAGE_TAG != 'edge'))
     runs-on: ubuntu-latest
     environment: production
     steps:
