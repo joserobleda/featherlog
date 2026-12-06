@@ -13,6 +13,7 @@ import {
   Newspaper,
   PanelTop,
   Plus,
+  Send,
   Settings,
   Tags,
   User,
@@ -73,6 +74,7 @@ export function Sidebar({
     { href: `${base}/settings/languages`, label: t("languages"), icon: Languages, admin: true },
     { href: `${base}/settings/team`, label: t("team"), icon: Users, admin: false },
     { href: `${base}/settings/subscribers`, label: t("subscribers"), icon: Mail, admin: true },
+    { href: `${base}/settings/email`, label: t("email"), icon: Send, admin: true },
     { href: `${base}/settings/api`, label: t("api"), icon: Bot, admin: true },
   ].filter((s) => canManage || !s.admin);
 

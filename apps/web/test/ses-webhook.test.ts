@@ -24,7 +24,7 @@ vi.mock("@/lib/db", async () => {
 });
 vi.mock("@/lib/env", async (importOriginal) => {
   const { env } = await importOriginal<typeof import("@/lib/env")>();
-  return { env: { ...env, SES_EVENTS_TOPIC_ARN: [TOPIC] } };
+  return { env: { ...env, mailProvider: "ses", SES_EVENTS_TOPIC_ARN: [TOPIC] } };
 });
 
 const { db, closeTestDb } = (await import("@/lib/db")) as unknown as {
@@ -387,6 +387,19 @@ describe("POST /api/webhooks/ses", () => {
       expect((await post(event({}))).status).toBe(404);
     } finally {
       (env as { SES_EVENTS_TOPIC_ARN: string[] }).SES_EVENTS_TOPIC_ARN = topics;
+    }
+  });
+
+  it("is off when the mail provider isn't ses, even with topics", async () => {
+    const e = env as { mailProvider: string };
+    const provider = e.mailProvider;
+    for (const other of ["smtp", "mailgun"]) {
+      e.mailProvider = other;
+      try {
+        expect((await post(event({}))).status).toBe(404);
+      } finally {
+        e.mailProvider = provider;
+      }
     }
   });
 });

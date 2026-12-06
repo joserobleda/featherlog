@@ -43,6 +43,21 @@ Boolean variables accept `true`/`1` (on) and `false`/`0`/empty (off).
 | --- | --- | --- |
 | `SMTP_URL` | — | Optional SMTP connection URL (`smtps://user:pass@host:465` or `smtp://user:pass@host:587`). Without it, emails are skipped: invitations are shared as links from the dashboard, email verification is off, and magic-link sign-in / password reset are hidden. In development, `apps/web/.env.example` points it at Mailpit. |
 | `MAIL_FROM` | `Featherlog <no-reply@localhost>` | Sender for verification emails, magic links, password resets and invitations. |
+| `MAIL_PROVIDER` | inferred | `smtp`, `mailgun` or `ses`: who is behind `SMTP_URL`. It decides which headers emails carry and which webhook records bounces and complaints. Sending is always plain SMTP. Unset, it is `ses` if `SES_CONFIGURATION_SET` is set, `mailgun` if `MAILGUN_WEBHOOK_SIGNING_KEY` is set, and `smtp` otherwise. See [Mail provider](#mail-provider). |
+
+### Mail provider
+
+Every provider sends through `SMTP_URL`; only the bounce and complaint loop is provider-specific:
+
+| `MAIL_PROVIDER` | Needs | Headers on outgoing email | Webhook |
+| --- | --- | --- | --- |
+| `smtp` | — | none | none: later bounces aren't recorded |
+| `mailgun` | `MAILGUN_WEBHOOK_SIGNING_KEY` | `X-Mailgun-Variables` on newsletters | `/api/webhooks/mailgun` |
+| `ses` | `SES_CONFIGURATION_SET`, `SES_EVENTS_TOPIC_ARN` | `X-SES-CONFIGURATION-SET` on every email, `X-SES-MESSAGE-TAGS` on newsletters | `/api/webhooks/ses` |
+
+Only the active provider's webhook is on; the other one answers `404`. With `MAIL_PROVIDER` set and its variables missing, Featherlog refuses to start and says which one is missing. Variables of another provider are ignored, with a warning in the log, so `MAIL_PROVIDER=smtp` turns off a provider without removing its variables. When `MAIL_PROVIDER` is unset and `SES_CONFIGURATION_SET` is set without `SES_EVENTS_TOPIC_ARN`, email still goes through SES (as before) and the log warns that bounces aren't recorded.
+
+Owners and admins see the instance's email setup in **Settings → Email**: the provider, `MAIL_FROM`, whether email and the webhook are on, and the webhook URL to give the provider. A button sends them a test email. Nothing there is editable and no secret is shown: the configuration stays in these variables.
 
 ## Newsletters
 
@@ -51,9 +66,9 @@ Boolean variables accept `true`/`1` (on) and `false`/`0`/empty (off).
 | `ANTHROPIC_API_KEY` | — | Optional. Claude writes newsletter drafts. Without it, drafts list each post's title and excerpt. See [Newsletters](newsletters.md). |
 | `NEWSLETTER_MODEL` | `claude-opus-5-5` | Claude model for newsletter drafts. |
 | `NEWSLETTER_RATE_PER_MINUTE` | `120` | Most newsletter emails sent per minute. Keep it under your SMTP provider's limit. |
-| `MAILGUN_WEBHOOK_SIGNING_KEY` | — | Mailgun's HTTP webhook signing key. Turns on `/api/webhooks/mailgun`, which records bounces, spam complaints and unsubscribes. See [Sending with Mailgun](newsletters.md#sending-with-mailgun). |
-| `SES_CONFIGURATION_SET` | — | Amazon SES configuration set. Every email names it, and newsletter emails carry the ids SES echoes in its bounce and complaint events. Set it only when `SMTP_URL` points at SES. See [Sending with Amazon SES](newsletters.md#sending-with-amazon-ses). |
-| `SES_EVENTS_TOPIC_ARN` | — | Comma-separated SNS topic ARNs that receive the configuration set's events. Turns on `/api/webhooks/ses`, which records bounces and spam complaints. See [Sending with Amazon SES](newsletters.md#sending-with-amazon-ses). |
+| `MAILGUN_WEBHOOK_SIGNING_KEY` | — | Mailgun's HTTP webhook signing key. With `MAIL_PROVIDER=mailgun` (or unset), turns on `/api/webhooks/mailgun`, which records bounces, spam complaints and unsubscribes. See [Sending with Mailgun](newsletters.md#sending-with-mailgun). |
+| `SES_CONFIGURATION_SET` | — | Amazon SES configuration set. Every email names it, and newsletter emails carry the ids SES echoes in its bounce and complaint events. Only used with `MAIL_PROVIDER=ses` (or unset, which then infers `ses`). See [Sending with Amazon SES](newsletters.md#sending-with-amazon-ses). |
+| `SES_EVENTS_TOPIC_ARN` | — | Comma-separated SNS topic ARNs that receive the configuration set's events. With `MAIL_PROVIDER=ses`, turns on `/api/webhooks/ses`, which records bounces and spam complaints. See [Sending with Amazon SES](newsletters.md#sending-with-amazon-ses). |
 
 Newsletters are sent through `SMTP_URL` with `MAIL_FROM`'s address and the workspace's sender name.
 

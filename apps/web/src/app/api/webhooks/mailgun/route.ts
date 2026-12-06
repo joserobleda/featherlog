@@ -10,12 +10,12 @@ const seenTokens = new Map<string, number>();
 
 /**
  * POST /api/webhooks/mailgun — bounces, complaints and unsubscribes from Mailgun.
- * Needs MAILGUN_WEBHOOK_SIGNING_KEY. Answers 406 to bad signatures (Mailgun stops retrying)
+ * Only on when MAIL_PROVIDER is mailgun (404 otherwise); needs MAILGUN_WEBHOOK_SIGNING_KEY. Answers 406 to bad signatures (Mailgun stops retrying)
  * and 200 to events it ignores.
  */
 export async function POST(req: Request) {
   const key = env.MAILGUN_WEBHOOK_SIGNING_KEY;
-  if (!key) return new Response("Not found", { status: 404 });
+  if (env.mailProvider !== "mailgun" || !key) return new Response("Not found", { status: 404 });
   let body: { signature?: Record<string, unknown>; "event-data"?: Record<string, unknown> };
   try {
     body = await req.json();

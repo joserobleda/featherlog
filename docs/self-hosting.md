@@ -144,7 +144,9 @@ SMTP_URL=smtps://resend:re_xxx@smtp.resend.com:465
 MAIL_FROM="Acme Changelog <changelog@acme.com>"
 ```
 
-Use a sender domain with SPF and DKIM set up. In production, new accounts must verify their email before they can sign in. Sending failures are logged and don't break the request. Check `docker compose logs app` if emails don't arrive.
+Use a sender domain with SPF and DKIM set up. In production, new accounts must verify their email before they can sign in. Sending failures are logged and don't break the request. Check `docker compose logs app` if emails don't arrive. Owners and admins can check the setup and send themselves a test email in **Settings → Email**.
+
+To record bounces and spam complaints from Mailgun or Amazon SES, set `MAIL_PROVIDER` and that provider's variables: see [Mail provider](configuration.md#mail-provider).
 
 ## Sign-up modes
 

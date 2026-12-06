@@ -256,6 +256,50 @@
     "resetLinkShare": "Envía este enlace a {email}. Solo funciona una vez y caduca en 24 horas:",
     "resetLink": "Enlace para restablecer la contraseña"
   },
+  "email": {
+    "title": "Correo",
+    "description": "Cómo envía correo esta instancia de Featherlog. Se configura con variables de entorno en el servidor, así que es igual para todos los espacios de trabajo.",
+    "statusTitle": "Configuración del correo",
+    "statusDescription": "Solo lectura: cámbiala en las variables de entorno del servidor y vuelve a desplegar.",
+    "enabled": "Correo",
+    "enabledYes": "Activo",
+    "enabledNo": "El correo está desactivado: SMTP_URL no está configurada.",
+    "enabledNoHint": "Configura <code>SMTP_URL</code> para enviar invitaciones, enlaces de acceso y newsletters.",
+    "provider": "Proveedor",
+    "providers": {
+      "smtp": "SMTP",
+      "mailgun": "Mailgun",
+      "ses": "Amazon SES"
+    },
+    "providerExplicit": "MAIL_PROVIDER",
+    "providerInferred": "Deducido",
+    "providerHint": {
+      "smtp": "SMTP genérico: sin cabeceras de proveedor, y los rebotes y quejas posteriores no se registran. Pon <code>MAIL_PROVIDER</code> a <code>mailgun</code> o <code>ses</code> para registrarlos.",
+      "mailgun": "Se envía por <code>SMTP_URL</code>; los correos de newsletter llevan variables de Mailgun para que su webhook informe de rebotes y quejas.",
+      "ses": "Se envía por <code>SMTP_URL</code> con el configuration set de SES; los correos de newsletter llevan etiquetas de SES para que sus eventos informen de rebotes y quejas."
+    },
+    "from": "Remitente (MAIL_FROM)",
+    "sesConfigurationSet": "Configuration set de SES",
+    "feedback": "Rebotes y quejas",
+    "feedbackOn": "Se registran",
+    "feedbackOff": "Webhook sin configurar",
+    "feedbackNone": "No se registran",
+    "webhookTitle": "URL del webhook",
+    "webhookDescription": {
+      "mailgun": "Añade en Mailgun un webhook para Permanent failure, Spam complaints y Unsubscribes que apunte a esta URL.",
+      "ses": "Suscribe esta URL al tema de SNS de <code>SES_EVENTS_TOPIC_ARN</code> (protocolo HTTPS, sin raw message delivery). Featherlog confirma la suscripción solo."
+    },
+    "testHint": "Envía un correo de prueba a {email}.",
+    "testButton": "Enviar correo de prueba",
+    "testSending": "Enviando…",
+    "testSent": "Correo de prueba enviado. Revisa tu bandeja de entrada.",
+    "testTooSoon": "Espera unos segundos antes de enviar otro correo de prueba.",
+    "testFailed": "No se ha podido enviar el correo de prueba: {reason}",
+    "testSubject": "Correo de prueba de Featherlog",
+    "testBody": "Este es un correo de prueba de Featherlog en {url}, enviado mediante {provider}. Si lo estás leyendo, el correo funciona.",
+    "instanceTitle": "Configurado en el servidor",
+    "instanceBody": "Proveedor, remitente y credenciales viven en variables de entorno (<code>MAIL_PROVIDER</code>, <code>SMTP_URL</code>, <code>MAIL_FROM</code>…) y nunca se guardan en la base de datos ni se muestran aquí. Consulta la documentación de configuración."
+  },
   "api": {
     "title": "API y MCP",
     "description": "Deja que tus scripts, tu CI y tus agentes de IA lean y publiquen novedades.",

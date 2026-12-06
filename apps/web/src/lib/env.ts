@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAIL_PROVIDERS, resolveMailProvider } from "./mail-provider";
 
 const bool = z
   .enum(["true", "false", "1", "0", ""])
@@ -31,6 +32,15 @@ const schema = z.object({
   /** Optional: without it, invitations are shared as links and email-based sign-in is disabled. */
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default("Featherlog <no-reply@localhost>"),
+  /**
+   * Who sends the email (always over SMTP_URL): `smtp` (no provider headers, no feedback webhook),
+   * `mailgun` or `ses`. Unset: inferred from SES_CONFIGURATION_SET / MAILGUN_WEBHOOK_SIGNING_KEY.
+   */
+  MAIL_PROVIDER: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().toLowerCase() || undefined)
+    .pipe(z.enum(MAIL_PROVIDERS).optional()),
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   WORKER_MODE: z.enum(["inline", "separate", "off"]).default("inline"),
@@ -98,6 +108,9 @@ function load() {
       "STORAGE_DRIVER=s3 requires S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY",
     );
   }
+  const mail = resolveMailProvider(env);
+  if (mail.errors.length) throw new Error(mail.errors.join("\n"));
+  for (const w of mail.warnings) console.warn(`[featherlog] ${w}`);
   const strip = (u: string) => u.replace(/\/+$/, "");
   return {
     ...env,
@@ -106,6 +119,9 @@ function load() {
     WIDGET_URL: strip(env.WIDGET_URL ?? env.APP_URL),
     googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     emailEnabled: Boolean(env.SMTP_URL),
+    /** The provider this instance's email goes through: decides headers and feedback webhook. */
+    mailProvider: mail.provider,
+    mailProviderExplicit: mail.explicit,
     aiEnabled: Boolean(env.ANTHROPIC_API_KEY),
     allowedEmailDomains: (env.ALLOWED_EMAIL_DOMAINS ?? "")
       .split(",")
