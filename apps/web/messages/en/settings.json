@@ -256,6 +256,50 @@
     "resetLinkShare": "Send this link to {email}. It works once and expires in 24 hours:",
     "resetLink": "Password reset link"
   },
+  "email": {
+    "title": "Email",
+    "description": "How this Featherlog instance sends email. It is set with environment variables on the server, so it's the same for every workspace.",
+    "statusTitle": "Email setup",
+    "statusDescription": "Read-only: change it in the server's environment variables and redeploy.",
+    "enabled": "Email",
+    "enabledYes": "On",
+    "enabledNo": "Email is off: SMTP_URL is not set.",
+    "enabledNoHint": "Set <code>SMTP_URL</code> to send invitations, sign-in links and newsletters.",
+    "provider": "Provider",
+    "providers": {
+      "smtp": "SMTP",
+      "mailgun": "Mailgun",
+      "ses": "Amazon SES"
+    },
+    "providerExplicit": "MAIL_PROVIDER",
+    "providerInferred": "Inferred",
+    "providerHint": {
+      "smtp": "Plain SMTP: no provider headers, and later bounces and complaints are not recorded. Set <code>MAIL_PROVIDER</code> to <code>mailgun</code> or <code>ses</code> to record them.",
+      "mailgun": "Sent through <code>SMTP_URL</code>; newsletter emails carry Mailgun variables so its webhook can report bounces and complaints.",
+      "ses": "Sent through <code>SMTP_URL</code> with the SES configuration set; newsletter emails carry SES message tags so its events can report bounces and complaints."
+    },
+    "from": "Sender (MAIL_FROM)",
+    "sesConfigurationSet": "SES configuration set",
+    "feedback": "Bounces and complaints",
+    "feedbackOn": "Recorded",
+    "feedbackOff": "Webhook not configured",
+    "feedbackNone": "Not recorded",
+    "webhookTitle": "Webhook URL",
+    "webhookDescription": {
+      "mailgun": "Add a webhook in Mailgun for Permanent failure, Spam complaints and Unsubscribes pointing at this URL.",
+      "ses": "Subscribe this URL to the SNS topic in <code>SES_EVENTS_TOPIC_ARN</code> (protocol HTTPS, raw message delivery off). Featherlog confirms the subscription itself."
+    },
+    "testHint": "Sends a test email to {email}.",
+    "testButton": "Send test email",
+    "testSending": "Sending…",
+    "testSent": "Test email sent. Check your inbox.",
+    "testTooSoon": "Wait a few seconds before sending another test email.",
+    "testFailed": "The test email could not be sent: {reason}",
+    "testSubject": "Featherlog test email",
+    "testBody": "This is a test email from Featherlog at {url}, sent through {provider}. If you're reading it, email works.",
+    "instanceTitle": "Configured on the server",
+    "instanceBody": "Provider, sender and credentials live in environment variables (<code>MAIL_PROVIDER</code>, <code>SMTP_URL</code>, <code>MAIL_FROM</code>…) and are never stored in the database or shown here. See the configuration docs."
+  },
   "api": {
     "title": "API & MCP",
     "description": "Let your scripts, CI and AI agents read and publish updates.",

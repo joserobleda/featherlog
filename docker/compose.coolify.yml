@@ -19,6 +19,8 @@ services:
       # Optional: email (without it, invitations are shared as links)
       - SMTP_URL=${SMTP_URL:-}
       - MAIL_FROM=${MAIL_FROM:-Featherlog <no-reply@localhost>}
+      # Optional: smtp | mailgun | ses (unset: inferred from the Mailgun/SES variables below)
+      - MAIL_PROVIDER=${MAIL_PROVIDER:-}
       # Optional: newsletters (Claude drafts, send rate, Mailgun or SES bounce/complaint webhook)
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - NEWSLETTER_MODEL=${NEWSLETTER_MODEL:-claude-opus-5-5}

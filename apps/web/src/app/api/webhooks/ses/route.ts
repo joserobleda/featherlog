@@ -97,13 +97,14 @@ async function readBody(req: Request, max: number): Promise<string | null> {
 
 /**
  * POST /api/webhooks/ses — bounces and complaints from Amazon SES, through an SNS topic.
- * Needs SES_EVENTS_TOPIC_ARN. Confirms the SNS subscription itself; answers 403 to messages
+ * Only on when MAIL_PROVIDER is ses (404 otherwise); needs SES_EVENTS_TOPIC_ARN. Confirms the SNS subscription itself; answers 403 to messages
  * that are not signed by SNS for an allowed topic, 503 when SNS's certificate can't be fetched
  * (SNS retries) and 200 to events it ignores.
  */
 export async function POST(req: Request) {
   const topics = env.SES_EVENTS_TOPIC_ARN;
-  if (!topics.length) return new Response("Not found", { status: 404 });
+  if (env.mailProvider !== "ses" || !topics.length)
+    return new Response("Not found", { status: 404 });
   const raw = await readBody(req, MAX_BODY_BYTES);
   if (raw === null) return new Response("Too large", { status: 413 });
   let msg: SnsMessage;

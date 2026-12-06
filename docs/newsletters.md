@@ -51,7 +51,9 @@ Every email has an unsubscribe link and `List-Unsubscribe` / `List-Unsubscribe-P
 
 Unsubscribes are sticky: your app's sync never subscribes the person again. Only an admin can, in **Settings → Subscribers**.
 
-SMTP providers accept a message and bounce it later, so Featherlog only sees those failures through the provider's webhooks. With Mailgun or Amazon SES, see below. With other providers, a later bounce isn't recorded, and you can mark the subscriber as unsubscribed in **Settings → Subscribers**.
+SMTP providers accept a message and bounce it later, so Featherlog only sees those failures through the provider's webhooks. `MAIL_PROVIDER` says which provider is behind `SMTP_URL` ([Mail provider](configuration.md#mail-provider)). With Mailgun or Amazon SES, see below. With any other provider, use `MAIL_PROVIDER=smtp` (the default when no provider variable is set): emails carry no provider headers, a later bounce isn't recorded, and you can mark the subscriber as unsubscribed in **Settings → Subscribers**.
+
+**Settings → Email** shows owners and admins which provider is active, whether bounces are recorded and the webhook URL to give the provider, and sends them a test email.
 
 ## Sending with Mailgun
 
@@ -62,10 +64,11 @@ SMTP providers accept a message and bounce it later, so Featherlog only sees tho
    ```sh
    SMTP_URL=smtps://postmaster%40news.example.com:SMTP_PASSWORD@smtp.eu.mailgun.org:465
    MAIL_FROM="Example <updates@news.example.com>"
+   MAIL_PROVIDER=mailgun
    ```
 
    Use `smtp.mailgun.org` for accounts in the US region. Encode the `@` of the user as `%40`.
-4. Copy the **HTTP webhook signing key** (Sending → Webhooks) to `MAILGUN_WEBHOOK_SIGNING_KEY`, and add a webhook to `https://<APP_URL>/api/webhooks/mailgun` for **Permanent failure**, **Spam complaints** and **Unsubscribes**.
+4. Copy the **HTTP webhook signing key** (Sending → Webhooks) to `MAILGUN_WEBHOOK_SIGNING_KEY`, and add a webhook to `<APP_URL>/api/webhooks/mailgun` (shown in **Settings → Email**) for **Permanent failure**, **Spam complaints** and **Unsubscribes**.
 
 Each newsletter email carries `X-Mailgun-Variables` with the workspace, subscriber and newsletter ids, which Mailgun sends back in its webhooks. Then:
 
@@ -85,21 +88,22 @@ SES reports bounces and complaints as events: a **configuration set** publishes 
    ```sh
    SMTP_URL=smtps://SMTP_USERNAME:SMTP_PASSWORD@email-smtp.eu-west-1.amazonaws.com:465
    MAIL_FROM="Example <updates@news.example.com>"
+   MAIL_PROVIDER=ses
    SES_CONFIGURATION_SET=featherlog
    SES_EVENTS_TOPIC_ARN=arn:aws:sns:eu-west-1:123456789012:featherlog-ses-events
    ```
 
-   Use your region's SMTP endpoint, and URL-encode the password if it contains `/` or `+`. Both `SES_*` variables are needed: without the configuration set, events arrive without the ids and are ignored. Check the name: SES rejects every email that names a configuration set that doesn't exist in that region.
-5. Deploy, then subscribe `<APP_URL>/api/webhooks/ses` (the `APP_URL` host, not `PUBLIC_URL`) to the topic (protocol **HTTPS**, raw message delivery off). Keep the subscription's delivery retry policy under one hour (the default is about a minute). Featherlog confirms the subscription itself; it shows as **Confirmed** in SNS within a few seconds.
+   Use your region's SMTP endpoint, and URL-encode the password if it contains `/` or `+`. With `MAIL_PROVIDER=ses`, both `SES_*` variables are required (Featherlog won't start without them): without the configuration set, events arrive without the ids and are ignored. Check the name: SES rejects every email that names a configuration set that doesn't exist in that region.
+5. Deploy, then subscribe `<APP_URL>/api/webhooks/ses` (the `APP_URL` host, not `PUBLIC_URL`; **Settings → Email** shows it) to the topic (protocol **HTTPS**, raw message delivery off). Keep the subscription's delivery retry policy under one hour (the default is about a minute). Featherlog confirms the subscription itself; it shows as **Confirmed** in SNS within a few seconds.
 
-With `SES_CONFIGURATION_SET`, every email Featherlog sends names that configuration set (`X-SES-CONFIGURATION-SET`), and each newsletter email carries `X-SES-MESSAGE-TAGS` with the workspace, subscriber and newsletter ids, which SES echoes in its events and strips before delivery (instead of `X-Mailgun-Variables`). Then:
+With `MAIL_PROVIDER=ses`, every email Featherlog sends names that configuration set (`X-SES-CONFIGURATION-SET`), and each newsletter email carries `X-SES-MESSAGE-TAGS` with the workspace, subscriber and newsletter ids, which SES echoes in its events and strips before delivery (instead of `X-Mailgun-Variables`). Then:
 
 - **Permanent bounce** (including addresses on the SES account's suppression list): the subscriber becomes **bounced** and the delivery counts as failed on the newsletter, as with Mailgun.
 - **Spam complaint**: the subscriber is unsubscribed for good.
 - Transient and undetermined bounces, other events, and emails that aren't newsletters are ignored. Unsubscribes go through Featherlog's own link and headers, so SES has nothing to report.
-- `/api/webhooks/ses` only accepts messages signed by SNS (with the certificate SNS publishes in the topic's region) for a topic in `SES_EVENTS_TOPIC_ARN`, sent within 70 minutes of now. A missing or bad signature, another topic, or a timestamp outside that window gets `403`; a body over 512 KB gets `413`. If SNS's certificate can't be fetched, it answers `503` and SNS retries. Without `SES_EVENTS_TOPIC_ARN` the endpoint answers `404`.
+- `/api/webhooks/ses` only accepts messages signed by SNS (with the certificate SNS publishes in the topic's region) for a topic in `SES_EVENTS_TOPIC_ARN`, sent within 70 minutes of now. A missing or bad signature, another topic, or a timestamp outside that window gets `403`; a body over 512 KB gets `413`. If SNS's certificate can't be fetched, it answers `503` and SNS retries. When the provider isn't `ses`, or without `SES_EVENTS_TOPIC_ARN`, the endpoint answers `404`.
 
-Set `SES_CONFIGURATION_SET` only when `SMTP_URL` points at SES: other providers would pass the headers on to recipients.
+The SES headers only go out with `MAIL_PROVIDER=ses`, so set it only when `SMTP_URL` points at SES: other providers would pass them on to recipients.
 
 ## Identified readers
 

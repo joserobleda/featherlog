@@ -6,6 +6,8 @@ All notable changes to Featherlog are documented here. The format follows [Keep 
 
 ### Added
 
+- **`MAIL_PROVIDER`** (`smtp`, `mailgun` or `ses`) says who is behind `SMTP_URL`, so nothing is tied to one provider: it alone decides the provider headers and which bounce webhook is on (the other answers `404`). Unset, it is inferred as before (`ses` with `SES_CONFIGURATION_SET`, `mailgun` with `MAILGUN_WEBHOOK_SIGNING_KEY`, `smtp` otherwise); set without its provider's variables, Featherlog refuses to start. New **Settings → Email** page (owners and admins): the instance's provider, `MAIL_FROM`, whether email and bounce tracking are on, the webhook URL for the provider, and a **Send test email** button. Read-only; secrets stay in environment variables and are never shown.
+
 - **Amazon SES webhooks** (`/api/webhooks/ses`), on par with Mailgun: with `SES_CONFIGURATION_SET`, emails go out with that configuration set and newsletters carry SES message tags; with `SES_EVENTS_TOPIC_ARN`, the SNS-signed Bounce and Complaint events mark subscribers as bounced (and the delivery as failed) or unsubscribe them. Featherlog confirms the SNS subscription itself and rejects messages not signed by SNS for that topic.
 
 - Integrations can publish posts after a delay: **Settings → API & MCP → When an integration publishes a post** has three modes, *Review first* (the review queue, as before), *Publish after a delay* (new: the post is scheduled at least N hours ahead, 24 by default, and the team gets an email to publish it now or take it back to draft) and *Publish right away*. The delay and who gets the email are configurable. Replaces the *Integrations can publish* switch (on → *Publish right away*, off → *Review first*); the API keeps `integrationsCanPublish` as a read-only, deprecated field.
@@ -23,6 +25,7 @@ All notable changes to Featherlog are documented here. The format follows [Keep 
 
 ### Fixed
 
+- With plain SMTP (no SES or Mailgun configured), newsletter emails no longer carry an `X-Mailgun-Variables` header meant for Mailgun.
 - Subscriber CSV import validates addresses like the server, so one it rejects (e.g. a non-ASCII local part) is listed as skipped instead of stopping the import halfway; a failed batch now shows its error. Test addresses on reserved domains (`.example`, `.invalid`, `.test`, `.localhost`) are skipped too.
 - Subscriber CSV import reads the current Brevo export: `_BLOCKLISTED` columns with channel lists (`['email_marketing']`) become opt-outs, and `EXT_ID` is the external id.
 

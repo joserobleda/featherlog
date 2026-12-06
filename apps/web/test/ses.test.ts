@@ -1,7 +1,6 @@
 import { createSign, generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { outgoingHeaders } from "@/lib/mailer";
-import { newsletterProviderHeaders } from "@/server/newsletters/provider-headers";
+import { newsletterProviderHeaders, outgoingHeaders } from "@/server/newsletters/provider-headers";
 import {
   checkSnsMessage,
   feedbackFromSesEvent,
@@ -69,25 +68,29 @@ describe("SES message tags", () => {
     ).toBe("fl_ws=ws1xy, fl_sub=s1, fl_nl=n1");
   });
 
-  it("adds SES tags to newsletters only when SES_CONFIGURATION_SET is set", () => {
+  it("adds each provider's newsletter headers, and none for plain SMTP", () => {
     const ids = { workspaceId: "ws1", subscriberId: "s1", newsletterId: "n1" };
-    expect(Object.keys(newsletterProviderHeaders(ids, undefined))).toEqual(["X-Mailgun-Variables"]);
+    expect(newsletterProviderHeaders(ids, "smtp")).toEqual({});
+    expect(Object.keys(newsletterProviderHeaders(ids, "mailgun"))).toEqual(["X-Mailgun-Variables"]);
     // Through SES only the SES tags, which SES strips before delivery.
-    expect(newsletterProviderHeaders(ids, "featherlog")).toEqual({
+    expect(newsletterProviderHeaders(ids, "ses")).toEqual({
       "X-SES-MESSAGE-TAGS": "fl_ws=ws1, fl_sub=s1, fl_nl=n1",
     });
   });
 
-  it("names the configuration set on every email when it is set", () => {
-    expect(outgoingHeaders(undefined, undefined)).toBeUndefined();
-    expect(outgoingHeaders({ A: "1" }, undefined)).toEqual({ A: "1" });
-    expect(outgoingHeaders(undefined, "featherlog")).toEqual({
+  it("names the configuration set on every email only through SES", () => {
+    expect(outgoingHeaders(undefined, "ses", undefined)).toBeUndefined();
+    expect(outgoingHeaders({ A: "1" }, "ses", undefined)).toEqual({ A: "1" });
+    expect(outgoingHeaders(undefined, "ses", "featherlog")).toEqual({
       "X-SES-CONFIGURATION-SET": "featherlog",
     });
-    expect(outgoingHeaders({ A: "1" }, "featherlog")).toEqual({
+    expect(outgoingHeaders({ A: "1" }, "ses", "featherlog")).toEqual({
       A: "1",
       "X-SES-CONFIGURATION-SET": "featherlog",
     });
+    // Another provider never gets SES's header, even if SES_CONFIGURATION_SET is left over.
+    expect(outgoingHeaders({ A: "1" }, "smtp", "featherlog")).toEqual({ A: "1" });
+    expect(outgoingHeaders(undefined, "mailgun", "featherlog")).toBeUndefined();
   });
 });
 

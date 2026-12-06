@@ -22,6 +22,7 @@ the same machine.
    | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | from a Google Cloud OAuth client (type *Internal* for a Workspace-only app); redirect URI `https://<domain>/api/auth/callback/google` |
    | `SMTP_URL` / `MAIL_FROM` | `smtps://user:pass@smtp.eu.mailgun.org:465` / `Product <updates@example.com>` (invitations and newsletters) |
    | `ANTHROPIC_API_KEY` | optional: Claude writes newsletter drafts ([Newsletters](newsletters.md)) |
+   | `MAIL_PROVIDER` | optional: `smtp`, `mailgun` or `ses`, who is behind `SMTP_URL` ([Mail provider](configuration.md#mail-provider)); inferred from the variables below when unset. Check it in **Settings → Email** |
    | `MAILGUN_WEBHOOK_SIGNING_KEY` | optional: records bounces and complaints ([Sending with Mailgun](newsletters.md#sending-with-mailgun)) |
    | `SES_CONFIGURATION_SET` / `SES_EVENTS_TOPIC_ARN` | optional, when sending through Amazon SES: records bounces and complaints ([Sending with Amazon SES](newsletters.md#sending-with-amazon-ses)) |
    | `FEATHERLOG_TAG` | `latest` (releases) or `edge` (main branch) |
